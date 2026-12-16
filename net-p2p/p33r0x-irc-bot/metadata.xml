@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>alexxy@gentoo.org</email>
+		<name>Alexey Shvetsov</name>
+	</maintainer>
+	<longdescription lang="en">
+		p33r0x-irc-bot is the IRC rendezvous bot for the p33r0x peer-to-peer
+		messenger. It joins a public IRC channel, stores peer announcements in
+		SQLite and answers peer-list queries by private message, acting as a
+		low-infrastructure candidate catalog for node discovery. The bot does
+		not authenticate peers; trust is established by the fingerprint check
+		in the messenger handshake.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">p33r0x/p33r0x-irc-bot</remote-id>
+	</upstream>
+</pkgmetadata>
