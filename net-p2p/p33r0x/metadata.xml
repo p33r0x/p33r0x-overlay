@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>alexxy@gentoo.org</email>
+		<name>Alexey Shvetsov</name>
+	</maintainer>
+	<longdescription lang="en">
+		p33r0x is a peer-to-peer messenger with end-to-end encryption based on
+		GOST cryptography (Russian national standards) and onion routing. Nodes
+		are either clients or relays; a client can have several devices that
+		synchronize messages automatically. Undelivered messages carry a TTL.
+		The protocol is versioned and the crypto suites are numbered, designed
+		for a future migration to post-quantum algorithms.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">p33r0x/p33r0x</remote-id>
+	</upstream>
+</pkgmetadata>
