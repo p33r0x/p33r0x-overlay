@@ -30,6 +30,10 @@ RESTRICT="!test? ( test )"
 
 src_configure() {
 	local mycmakeargs=(
+		# FHS: config files go to /etc, not /usr/etc. cmake.eclass does not
+		# set SYSCONFDIR, and GNUInstallDirs would default it to
+		# ${prefix}/etc = /usr/etc with prefix=/usr.
+		-DCMAKE_INSTALL_SYSCONFDIR="${EPREFIX}/etc"
 		-DP33R0X_ENABLE_NLS=$(usex nls ON OFF)
 		-DP33R0X_BUILD_TESTS=$(usex test ON OFF)
 	)
