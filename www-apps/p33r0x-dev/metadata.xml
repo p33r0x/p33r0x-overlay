@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>alexxy@gentoo.org</email>
+		<name>Alexey Shvetsov</name>
+	</maintainer>
+	<longdescription lang="en">
+		The documentation site of p33r0x: a bilingual (RU/EN) static site
+		built from the project documents (PLAN, protocol versioning,
+		risk register, localization, the crypto PoC) and the Doxygen API
+		reference of the core and of the IRC bot. Same console/cyberpunk
+		style as the p33r0x.io website.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">p33r0x/p33r0x.dev</remote-id>
+	</upstream>
+</pkgmetadata>
