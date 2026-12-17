@@ -24,7 +24,11 @@ DEPEND="
 	dev-libs/gost-engine
 	dev-cpp/yaml-cpp:=
 "
-RDEPEND="${DEPEND}"
+# The relayd unit runs as the unprivileged p33r0x user/group.
+RDEPEND="${DEPEND}
+	acct-user/p33r0x
+	acct-group/p33r0x
+"
 
 RESTRICT="!test? ( test )"
 
