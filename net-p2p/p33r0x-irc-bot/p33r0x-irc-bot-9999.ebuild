@@ -16,8 +16,9 @@ IUSE="test"
 BDEPEND="
 	test? ( dev-cpp/gtest )
 "
+
 DEPEND="
-	net-p2p/p33r0x:0/0=
+	net-p2p/p33r0x:0/0
 	dev-db/sqlite:=
 	dev-cpp/yaml-cpp:=
 "
