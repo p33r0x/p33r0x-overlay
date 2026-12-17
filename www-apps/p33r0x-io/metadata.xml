@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>alexxy@gentoo.org</email>
+		<name>Alexey Shvetsov</name>
+	</maintainer>
+	<longdescription lang="en">
+		The project website of p33r0x: a bilingual (RU/EN) static one-pager
+		in the console/cyberpunk style. Fully static and self-contained —
+		no server-side logic, no external resources (no CDN, no web fonts,
+		no analytics).
+	</longdescription>
+	<upstream>
+		<remote-id type="github">p33r0x/p33r0x.io</remote-id>
+	</upstream>
+</pkgmetadata>
