@@ -45,27 +45,52 @@ pkg_setup() {
 	python_setup
 }
 
-# Both cmake projects are configured and built here, not in the separate
-# phases: the bot's configure needs the core staged for find_package, and
-# the staging needs the core built — the two projects interleave.
-src_compile() {
-	# The core: the full build (the library is staged for the bot's
-	# find_package) plus the Doxygen output the site copies.
-	CMAKE_USE_DIR="${WORKDIR}/p33r0x"
-	BUILD_DIR="${WORKDIR}/p33r0x/build/dev"
+# The cmake eclass exports src_prepare/src_configure/src_compile as the
+# phase defaults (EXPORT_FUNCTIONS), but this ebuild's ${S} is the
+# docs-site repo — not a cmake project. The core and the bot are built
+# from copies of their clones (src_prepare), each prepared through the
+# eclass; the core is configured in src_configure, and the bot's configure
+# waits for src_compile (its find_package needs the core installed, and
+# the staging needs the core built).
+src_prepare() {
+	# The build sources are copies: each project is prepared and built from
+	# its own tree, the clones stay pristine. cmake_src_prepare sanitises
+	# the project's CMake files and arms the guard cmake_src_configure
+	# checks (_CMAKE_PREPARE_HAS_RUN).
+	cp -a "${WORKDIR}/p33r0x" "${WORKDIR}/p33r0x-src" || die
+	cp -a "${WORKDIR}/p33r0x-irc-bot" "${WORKDIR}/p33r0x-irc-bot-src" || die
+
+	CMAKE_USE_DIR="${WORKDIR}/p33r0x-src"
+	cmake_src_prepare
+	CMAKE_USE_DIR="${WORKDIR}/p33r0x-irc-bot-src"
+	cmake_src_prepare
+}
+
+src_configure() {
+	# The core. (The bot's configure is in src_compile — see the comment
+	# above.)
+	CMAKE_USE_DIR="${WORKDIR}/p33r0x-src"
+	BUILD_DIR="${WORKDIR}/p33r0x-src/build/dev"
 	local -a mycmakeargs=(
 		-DCMAKE_INSTALL_PREFIX="${WORKDIR}/core-prefix/usr"
 		-DP33R0X_BUILD_TESTS=OFF
 		-DP33R0X_ENABLE_NLS=OFF
 	)
 	cmake_src_configure
+}
+
+src_compile() {
+	# The core: the full build (the library is staged for the bot's
+	# find_package) plus the Doxygen target the site copies.
+	BUILD_DIR="${WORKDIR}/p33r0x-src/build/dev"
 	cmake_src_compile
 	cmake --build "${BUILD_DIR}" --target doc || die "core: doxygen failed"
 	cmake --install "${BUILD_DIR}" || die "core: staging install failed"
 
-	# The bot: the Doxygen output only (its configure needs the staged core).
-	CMAKE_USE_DIR="${WORKDIR}/p33r0x-irc-bot"
-	BUILD_DIR="${WORKDIR}/p33r0x-irc-bot/build/dev"
+	# The bot: configured here (its find_package needs the staged core),
+	# the Doxygen target only.
+	CMAKE_USE_DIR="${WORKDIR}/p33r0x-irc-bot-src"
+	BUILD_DIR="${WORKDIR}/p33r0x-irc-bot-src/build/dev"
 	local -a mycmakeargs=(
 		-DCMAKE_PREFIX_PATH="${WORKDIR}/core-prefix/usr"
 		-DP33R0X_BUILD_TESTS=OFF
@@ -75,7 +100,8 @@ src_compile() {
 
 	# The site itself (the markdown docs + the Doxygen trees -> site/).
 	"${EPYTHON}" "${S}"/build_site.py \
-		--core "${WORKDIR}/p33r0x" --bot "${WORKDIR}/p33r0x-irc-bot" \
+		--core "${WORKDIR}/p33r0x-src" \
+		--bot "${WORKDIR}/p33r0x-irc-bot-src" \
 		--out "${WORKDIR}/site" \
 		|| die "site: build failed"
 }
