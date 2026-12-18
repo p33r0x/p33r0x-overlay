@@ -23,6 +23,7 @@ DEPEND="
 	dev-libs/openssl:=
 	dev-libs/gost-engine
 	dev-cpp/yaml-cpp:=
+	dev-libs/spdlog:=
 "
 # The relayd unit runs as the unprivileged p33r0x user/group.
 RDEPEND="${DEPEND}
