@@ -26,6 +26,7 @@ BDEPEND="
 	dev-python/mistune
 	dev-libs/openssl:=
 	dev-cpp/yaml-cpp:=
+	dev-libs/spdlog:=
 	dev-db/sqlite:=
 "
 
