@@ -17,17 +17,14 @@ LICENSE="GPL-3+"
 # DEPEND/RDEPEND+=app-admin/webapp-config are set on inherit.
 
 # The builder renders the documentation of the core and of the bot: their
-# sources are cloned alongside (src_unpack), their Doxygen output is built
-# (src_compile), and the core is staged for the bot's find_package.
+# sources are cloned alongside (src_unpack) and their Doxygen output is
+# built doc-only (P33R0X_DOCS_ONLY — no dependency checks, nothing
+# compiled), so the build needs doxygen and nothing else from the projects.
 BDEPEND="
 	app-text/doxygen
 	dev-build/cmake
 	dev-lang/python:*
 	dev-python/mistune
-	dev-libs/openssl:=
-	dev-cpp/yaml-cpp:=
-	dev-libs/spdlog:=
-	dev-db/sqlite:=
 "
 
 src_unpack() {
@@ -50,9 +47,9 @@ pkg_setup() {
 # phase defaults (EXPORT_FUNCTIONS), but this ebuild's ${S} is the
 # docs-site repo — not a cmake project. The core and the bot are built
 # from copies of their clones (src_prepare), each prepared through the
-# eclass; the core is configured in src_configure, and the bot's configure
-# waits for src_compile (its find_package needs the core installed, and
-# the staging needs the core built).
+# eclass; both are configured doc-only (P33R0X_DOCS_ONLY: no dependency
+# checks, no build targets), the core in src_configure and the bot in
+# src_compile.
 src_prepare() {
 	# The build sources are copies: each project is prepared and built from
 	# its own tree, the clones stay pristine. cmake_src_prepare sanitises
@@ -68,33 +65,28 @@ src_prepare() {
 }
 
 src_configure() {
-	# The core. (The bot's configure is in src_compile — see the comment
-	# above.)
+	# The core, doc-only: no dependency checks, no build targets — only the
+	# Doxygen targets the site copies. (The bot's configure is in
+	# src_compile — see the comment above.)
 	CMAKE_USE_DIR="${WORKDIR}/p33r0x-src"
 	BUILD_DIR="${WORKDIR}/p33r0x-src/build/dev"
 	local -a mycmakeargs=(
-		-DCMAKE_INSTALL_PREFIX="${WORKDIR}/core-prefix/usr"
-		-DP33R0X_BUILD_TESTS=OFF
-		-DP33R0X_ENABLE_NLS=OFF
+		-DP33R0X_DOCS_ONLY=ON
 	)
 	cmake_src_configure
 }
 
 src_compile() {
-	# The core: the full build (the library is staged for the bot's
-	# find_package) plus the Doxygen target the site copies.
+	# The core: the Doxygen targets only (doc-only configure — nothing is
+	# compiled, nothing is installed).
 	BUILD_DIR="${WORKDIR}/p33r0x-src/build/dev"
-	cmake_src_compile
 	cmake --build "${BUILD_DIR}" --target doc || die "core: doxygen failed"
-	cmake --install "${BUILD_DIR}" || die "core: staging install failed"
 
-	# The bot: configured here (its find_package needs the staged core),
-	# the Doxygen target only.
+	# The bot: configured doc-only here, the Doxygen targets only.
 	CMAKE_USE_DIR="${WORKDIR}/p33r0x-irc-bot-src"
 	BUILD_DIR="${WORKDIR}/p33r0x-irc-bot-src/build/dev"
 	local -a mycmakeargs=(
-		-DCMAKE_PREFIX_PATH="${WORKDIR}/core-prefix/usr"
-		-DP33R0X_BUILD_TESTS=OFF
+		-DP33R0X_DOCS_ONLY=ON
 	)
 	cmake_src_configure
 	cmake --build "${BUILD_DIR}" --target doc || die "bot: doxygen failed"
